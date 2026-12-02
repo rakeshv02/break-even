@@ -60,13 +60,36 @@ input:focus,select:focus,textarea:focus{border-color:#818cf8!important}
     }
     </script>
       <meta name="robots" content="noindex, follow">
+<style id="next-five-review-style">
+input[type="number"],select,button{min-height:44px;box-sizing:border-box}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7039091592734005" crossorigin="anonymous"></script>
+<style id="tabutility-manual-ad-style">
+  .tabutility-manual-ad{box-sizing:border-box;position:static;width:calc(100% - 32px);max-width:860px;min-height:300px;margin:32px auto;padding:12px 0 16px;border-top:1px solid #94a3b844;border-bottom:1px solid #94a3b844;text-align:center;clear:both}
+  .tabutility-manual-ad-label{display:block;margin:0 0 12px;font:12px/1.5 system-ui,sans-serif;letter-spacing:.04em;opacity:.75}
+</style>
 </head>
 <body style="margin:0;background:#f8faff;font-family:'Segoe UI',Arial,sans-serif">
 <div id="root"></div>
+<!-- TABUTILITY MANUAL AD START -->
+<aside id="tabutility-manual-ad" class="tabutility-manual-ad" aria-label="Advertisement">
+  <span class="tabutility-manual-ad-label">Advertisement</span>
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-7039091592734005"
+       data-ad-slot="1870807131"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+</aside>
+<script>
+  (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+<!-- TABUTILITY MANUAL AD END -->
+
 <script type="text/babel">
 //<![CDATA[
 const { useState } = React;
-function fmt(n,d=0){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmt(n,d=0){return Number.isFinite(n)?'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'Not attainable';}
 
 function App() {
   const [fixedCosts, setFixed] = useState(10000);
@@ -75,20 +98,21 @@ function App() {
   const [targetProfit, setTarget] = useState(0);
   const [units, setUnits] = useState(500);
 
-  const fc = Number(fixedCosts)||0;
-  const p = Number(price)||0;
-  const vc = Number(varCost)||0;
-  const tp = Number(targetProfit)||0;
-  const u = Number(units)||0;
+  const fc = Number(fixedCosts);
+  const p = Number(price);
+  const vc = Number(varCost);
+  const tp = Number(targetProfit);
+  const u = Number(units);
 
-  const contributionMargin = p - vc;
+  const validInputs = [fc,p,vc,tp,u].every(n=>Number.isFinite(n)&&n>=0) && Number.isInteger(u);
+  const contributionMargin = validInputs ? p - vc : NaN;
   const cmRatio = p > 0 ? contributionMargin / p : 0;
-  const breakEvenUnits = contributionMargin > 0 ? Math.ceil(fc / contributionMargin) : 0;
-  const breakEvenRevenue = breakEvenUnits * p;
-  const targetUnits = contributionMargin > 0 ? Math.ceil((fc + tp) / contributionMargin) : 0;
-  const targetRevenue = targetUnits * p;
+  const breakEvenUnits = validInputs && fc === 0 ? 0 : validInputs && contributionMargin > 0 ? Math.ceil(fc / contributionMargin) : null;
+  const breakEvenRevenue = Number.isFinite(breakEvenUnits) ? breakEvenUnits * p : null;
+  const targetUnits = validInputs && fc + tp === 0 ? 0 : validInputs && contributionMargin > 0 ? Math.ceil((fc + tp) / contributionMargin) : null;
+  const targetRevenue = Number.isFinite(targetUnits) ? targetUnits * p : null;
   const profitAtUnits = contributionMargin * u - fc;
-  const marginOfSafety = u > breakEvenUnits ? ((u - breakEvenUnits) / u * 100).toFixed(1) : 0;
+  const marginOfSafety = validInputs && contributionMargin > 0 && u > 0 && Number.isFinite(breakEvenUnits) ? ((u-breakEvenUnits)/u*100).toFixed(1) : 'Not defined';
 
   return (
     <div style={{maxWidth:520,margin:'0 auto',paddingBottom:40}}>
@@ -99,7 +123,7 @@ function App() {
       <div style={{background:'linear-gradient(135deg,#4f46e5,#4338ca)',padding:'28px 20px',textAlign:'center',color:'#fff'}}>
         <div style={{fontSize:36,marginBottom:8}}>⚖️</div>
         <h1 style={{margin:'0 0 6px',fontSize:22,fontWeight:900}}>Break-Even Calculator</h1>
-        <p style={{margin:0,fontSize:13,opacity:0.85}}>How many sales to cover costs and hit your profit target</p>
+        <p style={{margin:0,fontSize:13,opacity:0.85}}>Whole-unit sales needed to cover fixed costs at a constant price and variable cost. Use non-negative amounts and whole sales quantities; a non-positive contribution cannot cover positive fixed costs.</p>
       </div>
       <div style={{padding:20}}>
         <div style={{background:'#fff',borderRadius:14,padding:20,boxShadow:'0 2px 12px rgba(0,0,0,0.06)',marginBottom:16}}>
@@ -124,7 +148,7 @@ function App() {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:16}}>
           <div style={{background:'#eef2ff',borderRadius:14,padding:16,textAlign:'center'}}>
             <div style={{fontSize:11,fontWeight:700,color:'#4338ca'}}>BREAK-EVEN UNITS</div>
-            <div style={{fontSize:32,fontWeight:900,color:'#4f46e5',margin:'4px 0'}}>{breakEvenUnits.toLocaleString()}</div>
+            <div style={{fontSize:32,fontWeight:900,color:'#4f46e5',margin:'4px 0'}}>{(Number.isFinite(breakEvenUnits)?breakEvenUnits.toLocaleString():'Not attainable')}</div>
             <div style={{fontSize:12,color:'#6366f1'}}>units / month</div>
           </div>
           <div style={{background:'#f0fdf4',borderRadius:14,padding:16,textAlign:'center'}}>
@@ -137,10 +161,10 @@ function App() {
         <div style={{background:'#fff',borderRadius:14,padding:20,boxShadow:'0 2px 12px rgba(0,0,0,0.06)',marginBottom:16}}>
           {[
             ['Contribution Margin', fmt(contributionMargin,2)+' per unit'],
-            ['Contribution Margin Ratio', (cmRatio*100).toFixed(1)+'%'],
-            ['Break-Even Units', breakEvenUnits.toLocaleString()+' units'],
+            ['Contribution Margin Ratio', (Number.isFinite(cmRatio)?(cmRatio*100).toFixed(1)+'%':'Not defined')],
+            ['Break-Even Units', (Number.isFinite(breakEvenUnits)?breakEvenUnits.toLocaleString():'Not attainable')+' units'],
             ['Break-Even Revenue', fmt(breakEvenRevenue)],
-            ...(tp>0?[['Units for Target Profit', targetUnits.toLocaleString()+' units'],['Revenue for Target Profit', fmt(targetRevenue)]]:[]),
+            ...(tp>0?[['Units for Target Profit', (Number.isFinite(targetUnits)?targetUnits.toLocaleString():'Not attainable')+' units'],['Revenue for Target Profit', fmt(targetRevenue)]]:[]),
           ].map(([l,v])=>(
             <div key={l} style={{display:'flex',justifyContent:'space-between',padding:'9px 0',borderBottom:'1px solid #f0f0f0',fontSize:14}}>
               <span style={{color:'#6b7280'}}>{l}</span><strong>{v}</strong>
@@ -152,7 +176,7 @@ function App() {
           <label style={{fontSize:13,fontWeight:600,color:'#374151',display:'block',marginBottom:8}}>Check Profit at a Given Volume</label>
           <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:12}}>
             <input type="number" value={units} onChange={e=>setUnits(e.target.value)} placeholder="Units sold"
-              style={{flex:1,padding:'10px 12px',borderRadius:10,border:'2px solid #e5e7eb',fontSize:15}} />
+              style={{flex:1,minWidth:0,padding:'10px 12px',borderRadius:10,border:'2px solid #e5e7eb',fontSize:15}} />
             <span style={{fontSize:13,color:'#6b7280'}}>units</span>
           </div>
           <div style={{background:profitAtUnits>=0?'#f0fdf4':'#fef2f2',borderRadius:10,padding:14,textAlign:'center'}}>
@@ -231,7 +255,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 </div>
 <footer style="background:#1a1a2e;margin-top:48px;padding:28px 24px;text-align:center;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-size:13px;color:#94a3b8;line-height:1.8">
 <div style="font-weight:700;color:#fff;font-size:15px">⚡ Tabutility</div>
-<div>Free, private, browser-based tools. No sign-up, no tracking.</div>
+<div>Free, browser-based tools. No sign-up. Advertising and analytics are explained in our privacy policy.</div>
 <div style="margin-top:6px"><a href="https://tabutility.com" style="color:#818cf8;font-weight:600;text-decoration:none">All Tools</a> · <a href="https://tabutility.com/blog/" style="color:#94a3b8;text-decoration:none">Blog</a> · <a href="https://tabutility.com/about/" style="color:#94a3b8;text-decoration:none">About</a> · <a href="https://tabutility.com/privacy-policy/" style="color:#94a3b8;text-decoration:none">Privacy</a> · <a href="https://tabutility.com/contact/" style="color:#94a3b8;text-decoration:none">Contact</a></div>
 <div style="margin-top:6px;color:#64748b">© 2026 Tabutility</div>
 
